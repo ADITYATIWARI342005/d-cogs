@@ -146,10 +146,8 @@ class WebsocketServerMixin:
             if ignore_offline and status == "offline":
                 continue
 
-            # Get the member's top role color
-            role_color = "#ffffff"  # default white
-            if member.top_role and member.top_role.color.value != 0:
-                role_color = f"#{member.top_role.color.value:06x}"
+            # Get the member's effective color (custom or role color)
+            role_color = await self.get_user_color(member, guild)
 
             user_data[str(member.id)] = {
                 "uid": str(member.id),
@@ -166,3 +164,16 @@ class WebsocketServerMixin:
         # but we keep it for compatibility with the callback interface
         client_id = await self.config.client_id()
         return client_id
+
+    async def broadcast_towncrier_message(self, server: str, actor_name: str, message: str):
+        """Broadcast a towncrier message to all connected clients for a specific server"""
+        # Use a special UID for towncrier messages (negative number to distinguish from real users)
+        towncrier_uid = "-1"  # Special ID for towncrier
+        
+        # Broadcast the message using the existing broadcast_message method
+        await self.server.broadcast_message(
+            server=server,
+            uid=towncrier_uid,
+            message=f"[{actor_name}] {message}",
+            channel="towncrier",  # Special channel identifier
+        )

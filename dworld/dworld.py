@@ -5,12 +5,12 @@ from redbot.core import commands
 from redbot.core.bot import Red
 from redbot.core.config import Config
 
-from .mixin import ConfigMixin, ListenerMixin, WebsocketServerMixin
+from .mixin import ConfigMixin, ListenerMixin, WebsocketServerMixin, ColorTowncrierMixin
 
 RequestType = Literal["discord_deleted_user", "owner", "user", "user_strict"]
 
 
-class dworld(ConfigMixin, WebsocketServerMixin, ListenerMixin, commands.Cog):
+class dworld(ConfigMixin, WebsocketServerMixin, ListenerMixin, ColorTowncrierMixin, commands.Cog):
     """
     d-world implements d-back
     """
@@ -23,10 +23,11 @@ class dworld(ConfigMixin, WebsocketServerMixin, ListenerMixin, commands.Cog):
             force_registration=True,
         )
 
-        # Initialize the mixin
+        # Initialize the mixins
         ConfigMixin.__init__(self)
         WebsocketServerMixin.__init__(self)
         ListenerMixin.__init__(self)
+        ColorTowncrierMixin.__init__(self)
 
     async def cog_load(self) -> None:
         await super().cog_load()
